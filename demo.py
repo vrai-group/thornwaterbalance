@@ -6,7 +6,7 @@ import thorntw_mater.algo as tm
 CONFIG_ALG = dict()
 
 CONFIG_ALG = {
-    "source_data_path": "input.xlsx",
+    "source_data_path": "../temp/example.xlsx",
     "LAT": 43,
     "SM": 250,
     "beta": 0.7,
