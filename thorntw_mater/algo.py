@@ -59,12 +59,15 @@ def thorntw_mater_proc(source_path, LAT, SM, SRT, beta, mean_calc, file_out, img
 
             k = k[:, k[0] == LAT]
             Tm = data[:, 2]
-            im = (Tm/5) ** 1.514
+            
+            # https://github.com/kristianfoerster/aware/blob/master/aware/models/evapotranspiration.py
+            # Line 64: ti = np.maximum(val_i, 1.)            
+            im = (np.maximum(Tm, 1.0)/5) ** 1.514
             k1 = np.unique(data[:, 0])
             k1d = {}
 
             for j in range(len(k1)):
-                index = [data[:, 0] == k1[j]]
+                index = data[:, 0] == k1[j] # [data[:, 0] == k1[j]] # $kf
                 Itmp = im[index]
                 k1d[int(k1[j])] = np.nansum(Itmp)
 
@@ -84,7 +87,13 @@ def thorntw_mater_proc(source_path, LAT, SM, SRT, beta, mean_calc, file_out, img
                                             (II**2)) + (1792 * 10**-5 * II) + 0.49239
             a = np.round(a, 2)
 
-            PET = 16 * npp * (((10 * Tm) / II) ** a)
+            # Introduce equation for negative temperatures from AWARE
+            wintertime_hum = 85.
+            PET = np.zeros(Tm.shape)
+            pos_tpos =  Tm > 0
+            PET[pos_tpos] = 16 * npp[pos_tpos] * (((10 * Tm[pos_tpos]) / II[pos_tpos]) ** a[pos_tpos])
+            # calculation for Tm<0 according to Ivanov (Wendling & Mueller, 1984)
+            PET[~pos_tpos] = np.maximum(0, 0.0011 * (25 + (Tm[~pos_tpos]))**2 * (100-wintertime_hum) )
             PET = np.array(PET)
             PET = np.round(PET, 1)
             where_are_NaNs = np.isnan(PET)

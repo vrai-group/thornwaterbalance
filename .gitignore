@@ -136,3 +136,14 @@ dmypy.json
 
 # Cython debug symbols
 cython_debug/
+
+
+# Ignore image files
+*.png
+
+# Ignore Excel files
+*.xlsx
+
+# Ignore CSV files
+*.csv
+
